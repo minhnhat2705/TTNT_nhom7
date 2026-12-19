@@ -6,7 +6,7 @@ Huấn luyện & đánh giá 3 mô hình hồi quy:
     2. Random Forest      – ensemble tốt nhất cho dữ liệu bảng nhỏ
     3. MLP Regression     – mạng nơ-ron tự xây bằng NumPy
 
-Nhóm 03 – Môn Trí Tuệ Nhân Tạo – HAUI
+Nhóm 07 – Môn Trí Tuệ Nhân Tạo – HAUI
 
 Lưu ý về chuẩn hoá (StandardScaler):
     - Linear Regression : không bắt buộc, nhưng dùng cũng không sai

@@ -2,7 +2,7 @@
 data_loader.py
 --------------
 Tải và tiền xử lý dữ liệu Auto MPG (UCI Repository)
-Nhóm 03 – Môn Trí Tuệ Nhân Tạo – HAUI
+Nhóm 07 – Môn Trí Tuệ Nhân Tạo – HAUI
 
 Phiên bản này tự động nhận diện định dạng file:
     - Space-separated (format UCI gốc)

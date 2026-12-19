@@ -2,7 +2,7 @@
 model.py
 --------
 Mạng Nơ-ron Đa tầng (MLP) cho bài toán Hồi quy – tự xây bằng NumPy
-Nhóm 03 – Môn Trí Tuệ Nhân Tạo – HAUI
+Nhóm 07 – Môn Trí Tuệ Nhân Tạo – HAUI
 
 Kiến trúc:
     Input → Hidden Layer (ReLU, He Init) → Output (Linear)

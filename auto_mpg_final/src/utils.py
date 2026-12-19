@@ -2,7 +2,7 @@
 utils.py
 --------
 Các hàm hỗ trợ: tính chỉ số đánh giá, vẽ biểu đồ, lưu báo cáo
-Nhóm 03 – Môn Trí Tuệ Nhân Tạo – HAUI
+Nhóm 07 – Môn Trí Tuệ Nhân Tạo – HAUI
 """
 
 import os
@@ -144,7 +144,7 @@ def save_metrics_report(results: list,
 
     with open(save_path, "w", encoding="utf-8") as f:
         f.write("KẾT QUẢ SO SÁNH HIỆU SUẤT CÁC MÔ HÌNH – Auto MPG\n")
-        f.write("Nhóm 03 – Môn Trí Tuệ Nhân Tạo – HAUI\n")
+        f.write("Nhóm 07 – Môn Trí Tuệ Nhân Tạo – HAUI\n")
         f.write(report + "\n")
 
     print(f"  [INFO] Báo cáo → {save_path}")

@@ -2,7 +2,7 @@
 main.py
 -------
 Điểm khởi chạy chính – Auto MPG Prediction
-Nhóm 03 – Môn Trí Tuệ Nhân Tạo – HAUI
+Nhóm 07 – Môn Trí Tuệ Nhân Tạo – HAUI
 
 Cách chạy:
     python main.py
@@ -48,7 +48,7 @@ CONFIG = {
 def main():
     print("=" * 55)
     print("  DỰ ĐOÁN TIÊU THỤ NHIÊN LIỆU (MPG)")
-    print("  Nhóm 13 – Trí Tuệ Nhân Tạo – HAUI")
+    print("  Nhóm 7 – Trí Tuệ Nhân Tạo – HAUI")
     print("=" * 55)
 
     # ── Bước 1: Tải và tiền xử lý dữ liệu ───────────────

@@ -1,5 +1,5 @@
 KẾT QUẢ SO SÁNH HIỆU SUẤT CÁC MÔ HÌNH – Auto MPG
-Nhóm 03 – Môn Trí Tuệ Nhân Tạo – HAUI
+Nhóm 07 – Môn Trí Tuệ Nhân Tạo – HAUI
 ───────────────────────────────────────────────────────────────
 
 Model                          MAE        MSE     RMSE       R²
