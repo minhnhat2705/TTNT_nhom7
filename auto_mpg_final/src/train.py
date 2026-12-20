@@ -33,7 +33,7 @@ from src.utils import (
 # ═══════════════════════════════════════════════════════
 #  Mô hình 1 – Linear Regression
 # ═══════════════════════════════════════════════════════
-def train_linear(X_train, X_test, y_train, y_test):
+def train_linear(X_train, X_test, y_train, y_test, return_model: bool = False):
     """
     Hồi quy tuyến tính: y = W0 + W1*X1 + W2*X2 + ...
     Giả định quan hệ tuyến tính → thường underfitting với MPG (phi tuyến)
@@ -48,6 +48,8 @@ def train_linear(X_train, X_test, y_train, y_test):
     y_pred = model.predict(X_test)
 
     metrics = compute_metrics(y_test, y_pred, "Linear Regression")
+    if return_model:
+        return metrics, y_pred, model
     return metrics, y_pred
 
 
@@ -81,7 +83,9 @@ def train_random_forest(X_train, X_test, y_train, y_test):
 def train_mlp(X_train, X_test, y_train, y_test,
               n_hidden: int = 32, lr: float = 0.001,
               epochs: int = 1000, verbose: int = 200,
-              save_path: str = "saved_models/nn_regression_weights"):
+              save_path: str = "saved_models/nn_regression_weights",
+              loss_curve_path: str = "results/loss_curve.png",
+              return_details: bool = False):
     """
     Mạng nơ-ron tự xây bằng NumPy (không dùng TensorFlow / PyTorch).
     Kiến trúc: Input → Hidden (ReLU, He Init) → Output (Linear)
@@ -114,7 +118,9 @@ def train_mlp(X_train, X_test, y_train, y_test,
     loss_history = model.fit(X_train_sc, y_train, epochs=epochs, verbose=verbose)
 
     # ── Lưu weights ──────────────────────────────────────────────────
-    os.makedirs("saved_models", exist_ok=True)
+    save_dir = os.path.dirname(save_path)
+    if save_dir:
+        os.makedirs(save_dir, exist_ok=True)
     model.save(save_path)
 
     # ── Dự đoán ──────────────────────────────────────────────────────
@@ -124,7 +130,18 @@ def train_mlp(X_train, X_test, y_train, y_test,
     metrics = compute_metrics(y_test, y_pred, "MLP Regression")
 
     # ── Vẽ loss curve ────────────────────────────────────────────────
-    plot_loss_curve(loss_history)
+    plot_loss_curve(loss_history, save_path=loss_curve_path)
+
+    if return_details:
+        npz_file = save_path if save_path.endswith(".npz") else f"{save_path}.npz"
+        mlp_details = {
+            "loss_history": loss_history,
+            "scaler_mean": scaler.mean_,
+            "scaler_scale": scaler.scale_,
+            "npz_path": npz_file,
+            "loss_curve_path": loss_curve_path,
+        }
+        return metrics, y_pred, mlp_details
 
     return metrics, y_pred
 
@@ -134,27 +151,50 @@ def train_mlp(X_train, X_test, y_train, y_test,
 # ═══════════════════════════════════════════════════════
 def run_all(X_train, X_test, y_train, y_test,
             mlp_n_hidden=32, mlp_lr=0.001,
-            mlp_epochs=1000, mlp_verbose=200):
+            mlp_epochs=1000, mlp_verbose=200,
+            return_details: bool = False):
     """Chạy cả 3 mô hình, tổng hợp và lưu kết quả"""
 
-    m1, y_lr              = train_linear(X_train, X_test, y_train, y_test)
-    m2, y_rf, rf_model    = train_random_forest(X_train, X_test, y_train, y_test)
-    m3, y_mlp             = train_mlp(
+    base_dir         = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    results_dir      = os.path.join(base_dir, "results")
+    saved_models_dir = os.path.join(base_dir, "saved_models")
+    npz_base         = os.path.join(saved_models_dir, "nn_regression_weights")
+    loss_curve_path  = os.path.join(results_dir, "loss_curve.png")
+    pred_comp_path   = os.path.join(results_dir, "prediction_comparison.png")
+    metrics_txt_path = os.path.join(results_dir, "metrics_comparison.txt")
+
+    m1, y_lr, lr_model     = train_linear(X_train, X_test, y_train, y_test, return_model=True)
+    m2, y_rf, rf_model     = train_random_forest(X_train, X_test, y_train, y_test)
+    m3, y_mlp, mlp_details = train_mlp(
         X_train, X_test, y_train, y_test,
         n_hidden=mlp_n_hidden, lr=mlp_lr,
-        epochs=mlp_epochs, verbose=mlp_verbose
+        epochs=mlp_epochs, verbose=mlp_verbose,
+        save_path=npz_base,
+        loss_curve_path=loss_curve_path,
+        return_details=True,
     )
 
     # ── Tổng hợp và lưu ──────────────────────────────────────────────
     print("\n" + "═"*52)
     print("  TỔNG HỢP KẾT QUẢ")
     print("═"*52)
-    save_metrics_report([m1, m2, m3])
-    plot_prediction_comparison(y_test, y_lr, y_rf, y_mlp)
+    save_metrics_report([m1, m2, m3], save_path=metrics_txt_path)
+    plot_prediction_comparison(y_test, y_lr, y_rf, y_mlp, save_path=pred_comp_path)
 
     # ── Kết luận ─────────────────────────────────────────────────────
     best = max([m1, m2, m3], key=lambda x: x["R2"])
     print(f"\n  ✅  Mô hình tốt nhất : {best['model']}")
     print(f"      R² = {best['R2']:.4f}  |  RMSE = {best['RMSE']:.4f}")
+
+    if return_details:
+        details = {
+            **mlp_details,
+            "lr_coef": lr_model.coef_,
+            "lr_intercept": lr_model.intercept_,
+            "rf_feature_importances": rf_model.feature_importances_,
+            "pred_comp_path": pred_comp_path,
+            "metrics_txt_path": metrics_txt_path,
+        }
+        return m1, m2, m3, y_lr, y_rf, y_mlp, details
 
     return m1, m2, m3, y_lr, y_rf, y_mlp
